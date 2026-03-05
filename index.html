@@ -1,0 +1,2206 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>8 Наурыз · Шақырту</title>
+
+    <!-- PWA / Mobile App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="8 Наурыз" />
+    <meta name="theme-color" content="#e91e63" />
+    <meta name="description" content="8 Наурыз мерекесіне шақырту" />
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icon-192.png" />
+
+    <!-- Splash screens for iOS -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        background: #fff0f5;
+        overflow: hidden;
+        font-family: "Montserrat", sans-serif;
+        cursor: default;
+        -webkit-text-size-adjust: 100%;
+      }
+      #flash {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.08s;
+      }
+      #scanlines {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(0, 0, 0, 0.03) 3px,
+          rgba(0, 0, 0, 0.04) 4px
+        );
+      }
+      #anime-background {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffb6c1 100%);
+        overflow: hidden;
+      }
+      .petal {
+        position: absolute;
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        border-radius: 50% 0 50% 50%;
+        box-shadow: 0 4px 10px rgba(255, 154, 158, 0.4);
+        pointer-events: none;
+        opacity: 0.8;
+      }
+      .screen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .screen.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* INVITE CARD */
+      .invite-card {
+        text-align: center;
+        padding: clamp(28px,5vw,50px) clamp(20px,5vw,40px);
+        max-width: 480px;
+        width: 92%;
+        background: rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: 32px;
+        box-shadow: 0 20px 40px rgba(255, 105, 180, 0.15);
+        position: relative;
+        z-index: 1;
+      }
+      .tag {
+        font-size: 10px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: #e91e63;
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+      .title-big {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(48px, 12vw, 84px);
+        font-weight: 600;
+        color: #c2185b;
+        line-height: 1;
+        letter-spacing: -1px;
+        text-shadow: 2px 4px 12px rgba(194, 24, 91, 0.2);
+      }
+      .title-sub {
+        font-size: 11px;
+        letter-spacing: 6px;
+        color: #d81b60;
+        font-weight: 500;
+        text-transform: uppercase;
+        margin-top: 8px;
+        margin-bottom: 30px;
+      }
+      .question {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(20px, 5vw, 32px);
+        color: #880e4f;
+        font-style: italic;
+        font-weight: 500;
+        line-height: 1.4;
+        margin-bottom: 40px;
+      }
+      .btn-row {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        align-items: center;
+      }
+      .btn {
+        padding: clamp(10px,2.5vw,14px) 0;
+        width: clamp(110px,35vw,140px);
+        background: rgba(255, 255, 255, 0.5);
+        border: 2px solid #e91e63;
+        color: #e91e63;
+        font-family: "Montserrat", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        transition: all 0.4s ease;
+        backdrop-filter: blur(4px);
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(45deg, #e91e63, #ff4081);
+        transform: translateY(100%);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: -1;
+      }
+      .btn:hover {
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 8px 20px rgba(233, 30, 99, 0.4);
+      }
+      .btn:hover::before {
+        transform: translateY(0);
+      }
+
+      #screen2 {
+        background: transparent;
+      }
+      #countdownCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* MENU */
+      #menuScreen {
+        position: fixed;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 100;
+        background: #fff0f5;
+        overflow-y: auto;
+      }
+      #menuScreen h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(2rem, 6vw, 3.5rem);
+        color: #be185d;
+        margin-bottom: 2.5rem;
+        text-align: center;
+        text-shadow: 0 2px 12px rgba(190, 24, 93, 0.15);
+      }
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(190px,42vw), 1fr));
+        gap: 1.2rem;
+        width: 100%;
+        max-width: 860px;
+      }
+      .menu-btn {
+        background: #fff;
+        border: 1.5px solid #fbcfe8;
+        border-radius: 1.2rem;
+        padding: clamp(1.1rem,3vw,2rem) clamp(0.8rem,2vw,1.5rem);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 20px rgba(255, 105, 180, 0.08);
+      }
+      .menu-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(255, 105, 180, 0.2);
+      }
+      .menu-btn svg {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      .menu-btn span {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #1f2937;
+      }
+      .menu-btn.pink svg { color: #ec4899; }
+      .menu-btn.purple svg { color: #a855f7; }
+      .menu-btn.indigo svg { color: #6366f1; }
+      .menu-btn.emerald svg { color: #10b981; }
+
+      /* FEATURE SCREENS */
+      .fscreen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        overflow: hidden;
+      }
+      .back-btn {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        transition: background 0.2s;
+      }
+      .back-btn:hover {
+        background: rgba(255, 255, 255, 0.6);
+      }
+
+      /* ═══════════════════════════════════════════════════
+         NAME HEART — REDESIGNED
+         Aesthetic: Luxury rose-gold editorial, light & airy
+         Frosted glass card on soft gradient mesh background
+      ═══════════════════════════════════════════════════ */
+      #nameHeartScreen {
+        background: #fdf0f6;
+        color: #7c1d4a;
+      }
+
+      /* Animated gradient mesh background */
+      #nhBgCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Floating decorative circles */
+      .nh-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(60px);
+        opacity: 0.35;
+        z-index: 0;
+        animation: orbFloat 8s ease-in-out infinite;
+      }
+      .nh-orb:nth-child(1) {
+        width: 280px; height: 280px;
+        background: radial-gradient(circle, #ff80ab, #f06292);
+        top: -60px; left: -80px;
+        animation-delay: 0s;
+      }
+      .nh-orb:nth-child(2) {
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, #f8bbd0, #ce93d8);
+        top: 20%; right: -50px;
+        animation-delay: -3s;
+      }
+      .nh-orb:nth-child(3) {
+        width: 200px; height: 200px;
+        background: radial-gradient(circle, #ffcc80, #ff8a65);
+        bottom: -40px; left: 20%;
+        animation-delay: -5s;
+      }
+      .nh-orb:nth-child(4) {
+        width: 160px; height: 160px;
+        background: radial-gradient(circle, #80deea, #80cbc4);
+        bottom: 15%; right: 10%;
+        animation-delay: -2s;
+      }
+      @keyframes orbFloat {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        33% { transform: translateY(-20px) scale(1.05); }
+        66% { transform: translateY(12px) scale(0.97); }
+      }
+
+      /* Form wrapper */
+      #nhFormWrap {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .nh-form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        width: 100%;
+        max-width: min(420px, 95vw);
+        padding: 0 clamp(12px,4vw,20px);
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        border-radius: 28px;
+        box-shadow:
+          0 4px 6px rgba(244, 114, 182, 0.08),
+          0 20px 60px rgba(219, 39, 119, 0.12),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        overflow: hidden;
+      }
+
+      /* Top accent stripe */
+      .nh-form::before {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, #f472b6, #ec4899, #a855f7, #f472b6);
+        background-size: 200% 100%;
+        animation: shimmerStripe 3s linear infinite;
+        border-radius: 3px 3px 0 0;
+        margin-bottom: 28px;
+      }
+      @keyframes shimmerStripe {
+        0% { background-position: 0% 0%; }
+        100% { background-position: 200% 0%; }
+      }
+
+      .nh-icon-wrap {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #fce7f3, #fdf4ff);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 16px rgba(244, 114, 182, 0.25);
+        border: 1px solid rgba(244, 114, 182, 0.2);
+      }
+
+      .nh-headline {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.4rem, 4vw, 1.9rem);
+        color: #831843;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        text-align: center;
+        line-height: 1.25;
+        margin-bottom: 6px;
+      }
+
+      .nh-sub {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #be185d;
+        font-weight: 600;
+        opacity: 0.7;
+        margin-bottom: 28px;
+        text-align: center;
+      }
+
+      /* Input field */
+      .nh-input-wrap {
+        width: 100%;
+        position: relative;
+        margin-bottom: 16px;
+      }
+      .nh-input-wrap::before {
+        content: '✦';
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #f472b6;
+        font-size: 12px;
+        pointer-events: none;
+        opacity: 0.7;
+      }
+      .nh-input {
+        width: 100%;
+        padding: 14px 14px 14px 36px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1.5px solid rgba(244, 114, 182, 0.3);
+        border-radius: 14px;
+        color: #831843;
+        font-family: "Montserrat", sans-serif;
+        font-size: max(16px, 1rem);
+        font-weight: 500;
+        outline: none;
+        caret-color: #ec4899;
+        transition: all 0.3s ease;
+        letter-spacing: 0.01em;
+      }
+      .nh-input:focus {
+        border-color: #ec4899;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.1);
+      }
+      .nh-input::placeholder {
+        color: rgba(190, 24, 93, 0.3);
+        font-style: italic;
+        font-weight: 300;
+      }
+
+      /* Submit button */
+      .nh-submit {
+        width: 100%;
+        padding: 15px 28px;
+        background: linear-gradient(135deg, #ec4899 0%, #db2777 50%, #be185d 100%);
+        border: none;
+        border-radius: 14px;
+        color: #fff;
+        font-family: "Montserrat", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow:
+          0 4px 15px rgba(236, 72, 153, 0.4),
+          0 1px 3px rgba(190, 24, 93, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+      .nh-submit::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+      }
+      .nh-submit:hover:not(:disabled)::before {
+        left: 100%;
+      }
+      .nh-submit:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow:
+          0 8px 25px rgba(236, 72, 153, 0.5),
+          0 2px 6px rgba(190, 24, 93, 0.4);
+      }
+      .nh-submit:active:not(:disabled) {
+        transform: translateY(0px);
+      }
+      .nh-submit:disabled {
+        background: linear-gradient(135deg, #fbcfe8, #f9a8d4);
+        box-shadow: none;
+        cursor: not-allowed;
+        color: rgba(255,255,255,0.6);
+      }
+
+      /* Output area */
+      #nhOutput {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-top: 44px;
+        position: relative;
+        z-index: 10;
+      }
+      #heartCanvas {
+        display: block;
+        flex-shrink: 0;
+        border-radius: 16px;
+        filter: drop-shadow(0 8px 32px rgba(236, 72, 153, 0.25));
+      }
+
+      /* Greeting */
+      #heartGreeting {
+        text-align: center;
+        padding: 10px 1rem 0;
+        opacity: 0;
+        transition: opacity 1.4s, transform 1.2s;
+        transform: translateY(18px);
+        margin-top: 8px;
+      }
+      #heartGreeting.vis {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      #heartGreeting h3 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1rem, 3vw, 1.5rem);
+        color: #831843;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        text-shadow: 0 2px 12px rgba(219, 39, 119, 0.2);
+      }
+      #heartGreeting p {
+        color: rgba(159, 18, 57, 0.6);
+        font-style: italic;
+        font-size: 0.75rem;
+        margin-top: 6px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        border-top: 1px solid rgba(244, 114, 182, 0.25);
+        padding-top: 6px;
+        max-width: 380px;
+      }
+
+      /* ── Typewriter status ── */
+      .nh-status {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #be185d;
+        font-family: "Montserrat", sans-serif;
+        font-size: clamp(10px, 2.5vw, 13px);
+        letter-spacing: 0.2em;
+        white-space: nowrap;
+        font-weight: 600;
+        text-transform: uppercase;
+        opacity: 0.75;
+        z-index: 20;
+      }
+
+      /* PRINTER */
+      #printerScreen {
+        background: linear-gradient(160deg, #ffd6e7 0%, #ffecf5 60%, #ffe8d6 100%);
+        overflow: hidden;
+      }
+      #printerCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .pr-name-form {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+        background: linear-gradient(to top, rgba(255, 220, 235, 0.98), rgba(255, 220, 235, 0.7) 80%, transparent);
+      }
+      .pr-name-label {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.1rem;
+        color: #9d174d;
+        letter-spacing: 0.5px;
+      }
+      .pr-name-row {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        max-width: 320px;
+      }
+      .pr-name-input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 2px solid #f9a8d4;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.85);
+        font-family: "Montserrat", sans-serif;
+        font-size: max(16px, 1rem); /* prevents iOS zoom on focus */
+        color: #1f2937;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .pr-name-input:focus {
+        border-color: #e91e63;
+        box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.12);
+      }
+      .pr-name-btn {
+        padding: 10px 18px;
+        background: linear-gradient(135deg, #e91e63, #ff4081);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        transition: all 0.25s;
+        white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(233, 30, 99, 0.35);
+      }
+      .pr-name-btn:hover {
+        transform: scale(1.04);
+        box-shadow: 0 6px 20px rgba(233, 30, 99, 0.5);
+      }
+      .pr-name-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+        transform: none;
+      }
+      #printedCard {
+        position: absolute;
+        z-index: 25;
+        width: min(82vw, 300px);
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 12px 48px rgba(233, 30, 99, 0.22), 0 2px 8px rgba(0, 0, 0, 0.08);
+        padding: 20px 18px 16px;
+        border: 1.5px solid #fce7f3;
+        opacity: 0;
+        transform: translateY(40px) rotate(-1deg);
+        transition: opacity 0.7s, transform 0.7s;
+        pointer-events: none;
+      }
+
+      /* ═══════════════════════════════════════
+         SPACE NAMES — Playful Bright Design
+         Floating emoji particles, pastel gradient
+         bg, bold cinematic text center stage
+      ═══════════════════════════════════════ */
+      #spaceScreen {
+        background: linear-gradient(145deg, #fff0f8 0%, #fce7f3 30%, #ede9fe 65%, #e0f2fe 100%);
+        overflow: hidden;
+      }
+      #starCanvas { display: none; }
+
+      /* Floating emoji particles */
+      .sp-particle {
+        position: absolute;
+        font-size: 1.4rem;
+        pointer-events: none;
+        z-index: 2;
+        animation: spFloat linear infinite;
+        opacity: 0;
+      }
+      @keyframes spFloat {
+        0%   { transform: translateY(0) rotate(0deg) scale(0.7); opacity: 0; }
+        8%   { opacity: 1; }
+        90%  { opacity: 0.7; }
+        100% { transform: translateY(-100vh) rotate(360deg) scale(1.1); opacity: 0; }
+      }
+
+      /* Big decorative blobs */
+      .sp-blob {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(70px);
+        z-index: 1;
+        animation: spBlob 10s ease-in-out infinite;
+      }
+      .sp-blob-1 {
+        width: 55vw; height: 55vw; max-width: 500px; max-height: 500px;
+        background: radial-gradient(circle, rgba(251,207,232,0.7), rgba(253,164,175,0.3), transparent);
+        top: -15%; left: -15%;
+        animation-delay: 0s;
+      }
+      .sp-blob-2 {
+        width: 45vw; height: 45vw; max-width: 400px; max-height: 400px;
+        background: radial-gradient(circle, rgba(221,214,254,0.7), rgba(196,181,253,0.3), transparent);
+        bottom: -10%; right: -10%;
+        animation-delay: -5s;
+      }
+      .sp-blob-3 {
+        width: 35vw; height: 35vw; max-width: 300px; max-height: 300px;
+        background: radial-gradient(circle, rgba(186,230,253,0.6), rgba(147,197,253,0.2), transparent);
+        top: 40%; left: 55%;
+        animation-delay: -3s;
+      }
+      @keyframes spBlob {
+        0%,100% { transform: translate(0,0) scale(1); }
+        33%     { transform: translate(20px,-25px) scale(1.08); }
+        66%     { transform: translate(-15px,15px) scale(0.94); }
+      }
+
+      /* Center card */
+      .sp-card {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: min(90vw, 500px);
+        min-height: clamp(160px,30vw,220px);
+        padding: clamp(1.5rem,4vw,2.5rem) clamp(1.2rem,4vw,2rem) clamp(1.2rem,3vw,2rem);
+        background: rgba(255,255,255,0.55);
+        backdrop-filter: blur(28px) saturate(160%);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1.5px solid rgba(255,255,255,0.9);
+        border-radius: 32px;
+        box-shadow:
+          0 4px 6px rgba(236,72,153,0.06),
+          0 20px 50px rgba(167,139,250,0.15),
+          inset 0 1px 0 rgba(255,255,255,1);
+      }
+      /* Rainbow top stripe */
+      .sp-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 10%; right: 10%;
+        height: 3px;
+        background: linear-gradient(90deg, #f9a8d4, #c084fc, #818cf8, #67e8f9, #86efac, #fde68a, #f9a8d4);
+        background-size: 200% 100%;
+        border-radius: 0 0 4px 4px;
+        animation: rainbowSlide 3s linear infinite;
+      }
+      @keyframes rainbowSlide {
+        0%   { background-position: 0% 0%; }
+        100% { background-position: 200% 0%; }
+      }
+
+      /* Tag line */
+      .sp-label {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 9px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #c084fc;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.6s, transform 0.6s;
+      }
+      .sp-label.vis { opacity: 1; transform: translateY(0); }
+
+      /* Main text */
+      .space-name {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        padding: 0 0.5rem;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.8rem, 5.5vw, 3.4rem);
+        font-weight: 600;
+        color: #1e1b4b;
+        line-height: 1.25;
+        transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1),
+                    transform 0.55s cubic-bezier(0.34,1.2,0.64,1);
+      }
+      .space-name.entering { opacity: 1; transform: translateY(0) scale(1); }
+      .space-name.exiting  { opacity: 0; transform: translateY(-22px) scale(0.95); }
+      .space-name.hidden   { opacity: 0; transform: translateY(26px) scale(0.96); }
+
+      /* Title: vivid gradient */
+      .space-name.is-title {
+        font-style: italic;
+        font-size: clamp(1rem, 3.2vw, 1.85rem);
+        background: linear-gradient(135deg, #db2777 0%, #7c3aed 50%, #0ea5e9 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 600;
+      }
+      /* Олар */
+      .space-name.is-olar {
+        font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+        font-style: normal;
+        letter-spacing: 0.12em;
+        background: linear-gradient(90deg, #ec4899, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+      }
+      /* Name */
+      .space-name.is-name {
+        font-size: clamp(2.2rem, 6.5vw, 4rem);
+        color: #1e1b4b;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-shadow: 0 2px 20px rgba(139,92,246,0.2);
+      }
+
+      /* Progress dots */
+      .sp-dots {
+        display: flex; gap: 7px;
+        margin-top: 1.6rem;
+        opacity: 0; transition: opacity 0.5s;
+      }
+      .sp-dots.vis { opacity: 1; }
+      .sp-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: rgba(139,92,246,0.2);
+        transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      .sp-dot.active {
+        background: linear-gradient(135deg,#ec4899,#8b5cf6);
+        box-shadow: 0 0 10px rgba(139,92,246,0.5);
+        transform: scale(1.6);
+        width: 16px;
+        border-radius: 4px;
+      }
+
+      /* TREE */
+      #treeScreen {
+        background: linear-gradient(160deg, #ffe0ec 0%, #fff0f5 50%, #fce4d6 100%);
+      }
+      .tree-start-btn {
+        padding: 1rem 3rem;
+        background: linear-gradient(135deg, #e91e63, #ff4081);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.3rem;
+        cursor: pointer;
+        box-shadow: 0 6px 24px rgba(233, 30, 99, 0.4);
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+      }
+      .tree-start-btn:hover {
+        transform: scale(1.06);
+        box-shadow: 0 10px 32px rgba(233, 30, 99, 0.55);
+      }
+
+      /* ═══════════════════════════════════════
+         MOBILE RESPONSIVE
+      ═══════════════════════════════════════ */
+
+      /* ── Global touch/mobile base ── */
+      * { -webkit-tap-highlight-color: transparent; }
+      button, input { touch-action: manipulation; }
+      .screen, .fscreen, #menuScreen { -webkit-user-select: none; user-select: none; }
+      input { -webkit-user-select: text; user-select: text; }
+
+      /* ── All mobile (≤768px) ── */
+      @media (max-width: 768px) {
+        /* Menu */
+        #menuScreen {
+          padding: clamp(0.6rem,2vw,1rem);
+          padding-top: clamp(2rem,6vw,3.5rem);
+          justify-content: flex-start;
+          overflow-y: auto;
+        }
+        #menuScreen h1 { font-size: clamp(1.5rem,6vw,2.2rem); margin-bottom: 1.2rem; }
+        .menu-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem; max-width: 100%; }
+        .menu-btn { padding: 1.1rem 0.7rem; border-radius: 1rem; gap: 0.55rem; }
+        .menu-btn svg { width: 1.9rem; height: 1.9rem; }
+        .menu-btn span { font-size: 0.78rem; text-align: center; line-height: 1.3; }
+
+        /* Back btn */
+        .back-btn { width: 2.6rem; height: 2.6rem; top: 0.6rem; left: 0.6rem; }
+
+        /* Name heart */
+        .nh-form { max-width: 92vw; }
+        .nh-headline { font-size: clamp(1.3rem,5vw,1.8rem); }
+        #nhOutput { padding-top: 48px; }
+
+        /* Printer */
+        .pr-name-row { max-width: 90vw; }
+        .pr-name-input { font-size: 16px; }
+        .pr-name-btn { font-size: 0.78rem; padding: 9px 13px; }
+
+        /* Space */
+        .sp-card { width: 90vw; border-radius: 22px; }
+        .space-name.is-name { font-size: clamp(1.8rem,7vw,3.2rem); }
+        .space-name.is-title { font-size: clamp(0.95rem,3.2vw,1.6rem); }
+        .space-name.is-olar { font-size: clamp(1.4rem,5vw,2.4rem); }
+
+        /* Tree */
+        #treeInviteCard {
+          width: min(85vw, 300px) !important;
+          max-height: 85dvh !important;
+          overflow-y: auto !important;
+          padding: 16px 14px 14px !important;
+          top: 50% !important;
+        }
+        #treeInviteCard [id^="cd"] {
+          width: 38px !important;
+          height: 38px !important;
+          font-size: 15px !important;
+        }
+      }
+
+      /* ── Small phones (≤430px) ── */
+      @media (max-width: 430px) {
+        .invite-card { padding: 28px 18px; }
+        .btn { width: 112px; font-size: 10px; letter-spacing: 2px; }
+        .question { font-size: clamp(16px,5vw,22px); margin-bottom: 24px; }
+        .menu-btn span { font-size: 0.72rem; }
+        .nh-submit { font-size: 11px; padding: 13px; }
+        .sp-label { font-size: 8px; }
+        .sp-dots { margin-top: 1.1rem; }
+      }
+
+      /* ── Landscape mobile ── */
+      @media (max-height: 480px) and (orientation: landscape) {
+        .invite-card { padding: 16px 28px; }
+        .title-big { font-size: clamp(32px,7vw,52px); }
+        .question { margin-bottom: 14px; font-size: clamp(14px,3vw,20px); }
+        #menuScreen { padding-top: 0.8rem; }
+        #menuScreen h1 { font-size: 1.4rem; margin-bottom: 0.7rem; }
+        .menu-grid { grid-template-columns: repeat(4,1fr); gap: 0.5rem; }
+        .menu-btn { padding: 0.7rem 0.5rem; gap: 0.35rem; }
+        .menu-btn svg { width: 1.4rem; height: 1.4rem; }
+        .menu-btn span { font-size: 0.68rem; }
+        .nh-form { max-width: 55vw; }
+        #nhOutput { padding-top: 40px; }
+        .sp-card { min-height: 120px; padding: 1rem 1.2rem; }
+        .space-name.is-name { font-size: clamp(1.5rem,5vw,2.5rem); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scanlines"></div>
+    <div id="flash"></div>
+    <div id="anime-background"></div>
+
+    <!-- SCREEN 1 -->
+    <div class="screen active" id="screen1">
+      <div class="invite-card">
+        <div class="tag">// шақырту &nbsp;·&nbsp; invitation</div>
+        <div class="title-big">8 НАУРЫЗ</div>
+        <div class="title-sub">мерекесі &nbsp;·&nbsp; 8 марта</div>
+        <div class="question">Бізбен бірге тойлауға<br />келесіз бе? 💌</div>
+        <div class="btn-row">
+          <button class="btn" id="btnYes">Иә</button>
+          <button class="btn" id="btnNo">Жоқ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: COUNTDOWN -->
+    <div class="screen" id="screen2">
+      <canvas id="countdownCanvas"></canvas>
+    </div>
+
+    <!-- MENU -->
+    <div id="menuScreen">
+      <h1>Мерекелік Мәзір</h1>
+      <div class="menu-grid">
+        <button class="menu-btn pink" onclick="showFeature('name-heart')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span>Есіміңізбен Жүрек</span>
+        </button>
+        <button class="menu-btn purple" onclick="showFeature('printer')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Сиқырлы Принтер</span>
+        </button>
+        <button class="menu-btn indigo" onclick="showFeature('space-names')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span>Ғарыштық Құттықтау</span>
+        </button>
+        <button class="menu-btn emerald" onclick="showFeature('tree-invite')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="22" x2="12" y2="10"/>
+            <path d="M5 10 Q12 2 19 10"/>
+            <path d="M3 16 Q12 6 21 16"/>
+          </svg>
+          <span>Шақырту Қағазы</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAME HEART — REDESIGNED -->
+    <div class="fscreen" id="nameHeartScreen">
+      <!-- Soft orbs -->
+      <div class="nh-orb"></div>
+      <div class="nh-orb"></div>
+      <div class="nh-orb"></div>
+      <div class="nh-orb"></div>
+
+      <button class="back-btn" onclick="goBack()" style="color:#be185d; background:rgba(255,255,255,0.6); box-shadow:0 2px 12px rgba(244,114,182,0.2);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <div id="nhFormWrap">
+        <div class="nh-form">
+          <div class="nh-icon-wrap">💝</div>
+          <div class="nh-headline">Есіміңізбен<br/>Жүрек</div>
+          <div class="nh-sub">Атыңызды енгізіңіз</div>
+          <div class="nh-input-wrap">
+            <input
+              class="nh-input"
+              id="nhInput"
+              type="text"
+              placeholder="Мысалы: Аружан"
+              autocomplete="off"
+              maxlength="20"
+            />
+          </div>
+          <button class="nh-submit" id="nhBtn" onclick="generateHeart()" disabled>
+            Жүрек Жасау ✦
+          </button>
+        </div>
+      </div>
+
+      <div id="nhOutput">
+        <canvas id="heartCanvas"></canvas>
+        <div id="heartGreeting">
+          <h3 id="heartTitle"></h3>
+          <p>"Сен — әлемдегі ең нәзік, ең сұлу жансың. Мерекең құтты болсын!"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINTER -->
+    <div class="fscreen" id="printerScreen">
+      <button class="back-btn" onclick="goBack()" style="color:#9d174d; z-index:30">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <canvas id="printerCanvas"></canvas>
+      <div id="printedCards" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none;"></div>
+      <div class="pr-name-form" id="prNameForm">
+        <div class="pr-name-label">✨ Есіміңізді енгізіңіз</div>
+        <div class="pr-name-row">
+          <input class="pr-name-input" id="prNameInput" type="text" placeholder="Мысалы: Аружан" autocomplete="off" maxlength="20"/>
+          <button class="pr-name-btn" id="prNameBtn" disabled>Басып шығар 🖨️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPACE NAMES -->
+    <div class="fscreen" id="spaceScreen">
+      <canvas id="starCanvas"></canvas>
+      <!-- Blobs -->
+      <div class="sp-blob sp-blob-1"></div>
+      <div class="sp-blob sp-blob-2"></div>
+      <div class="sp-blob sp-blob-3"></div>
+
+      <button class="back-btn" onclick="goBack()" style="color:#7c3aed;background:rgba(255,255,255,0.7);box-shadow:0 2px 12px rgba(139,92,246,0.15);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <!-- Floating particles container -->
+      <div id="spParticles" style="position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;"></div>
+
+      <div class="sp-card">
+        <div class="sp-label" id="spLabel">✦ &nbsp; Ғарыштық Құттықтау &nbsp; ✦</div>
+        <div class="space-name hidden" id="spaceName"></div>
+        <div class="sp-dots" id="spDots"></div>
+      </div>
+    </div>
+
+    <!-- TREE INVITATION -->
+    <div class="fscreen" id="treeScreen">
+      <button class="back-btn" id="treeBackBtn" onclick="goBack()" style="color:#7c2d12;z-index:30">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <canvas id="treeCanvas" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+      <div id="treeInviteCard" style="position:absolute;right:-600px;top:50%;transform:translateY(-50%);width:min(80vw,400px);max-height:90dvh;overflow-y:auto;background:#fff8f2;border-radius:22px;box-shadow:0 12px 48px rgba(190,24,93,0.18),0 2px 12px rgba(0,0,0,0.08);padding:26px 22px 22px;border:2px solid #fce7f3;transition:right 0.9s cubic-bezier(0.34,1.56,0.64,1);z-index:20;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#be185d;text-align:center;border-bottom:2px solid #fce7f3;padding-bottom:14px;margin-bottom:16px;font-weight:700;letter-spacing:0.02em;">Шақырту Билеті</div>
+        <div style="display:flex;flex-direction:column;gap:14px;font-family:'Montserrat',sans-serif;">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:40px;height:40px;background:#fce7f3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📅</div>
+            <div><div style="font-size:11px;color:#9ca3af">Күні</div><div style="font-weight:700;color:#1f2937;font-size:15px">7 Наурыз, 2026</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:40px;height:40px;background:#f3e8ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🕕</div>
+            <div><div style="font-size:11px;color:#9ca3af">Уақыты</div><div style="font-weight:700;color:#1f2937;font-size:15px">19:00</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:40px;height:40px;background:#e0e7ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📍</div>
+            <div><div style="font-size:11px;color:#9ca3af">Мекен-жайы</div><div style="font-weight:700;color:#1f2937;font-size:15px">СК Строитель-4, 68</div></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid #f3f4f6;text-align:center;">
+          <p style="font-size:12px;color:#9ca3af;font-family:'Montserrat',sans-serif;margin-bottom:10px;font-weight:600;">Басталуына қалды:</p>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <div id="cdD" style="width:48px;height:48px;background:#1f2937;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:18px;font-weight:700;">00</div>
+              <span style="font-size:10px;color:#9ca3af;margin-top:3px;font-family:'Montserrat',sans-serif;">Күн</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <div id="cdH" style="width:48px;height:48px;background:#1f2937;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:18px;font-weight:700;">00</div>
+              <span style="font-size:10px;color:#9ca3af;margin-top:3px;font-family:'Montserrat',sans-serif;">Сағ</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <div id="cdM" style="width:48px;height:48px;background:#1f2937;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:18px;font-weight:700;">00</div>
+              <span style="font-size:10px;color:#9ca3af;margin-top:3px;font-family:'Montserrat',sans-serif;">Мин</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center">
+              <div id="cdS" style="width:48px;height:48px;background:#1f2937;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:18px;font-weight:700;">00</div>
+              <span style="font-size:10px;color:#9ca3af;margin-top:3px;font-family:'Montserrat',sans-serif;">Сек</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // roundRect polyfill
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r=0){
+          const rad=typeof r==="number"?[r,r,r,r]:r.length===1?[r[0],r[0],r[0],r[0]]:r.length===2?[r[0],r[1],r[0],r[1]]:[r[0]??0,r[1]??0,r[2]??0,r[3]??0];
+          this.moveTo(x+rad[0],y);this.lineTo(x+w-rad[1],y);this.arcTo(x+w,y,x+w,y+rad[1],rad[1]);
+          this.lineTo(x+w,y+h-rad[2]);this.arcTo(x+w,y+h,x+w-rad[2],y+h,rad[2]);
+          this.lineTo(x+rad[3],y+h);this.arcTo(x,y+h,x,y+h-rad[3],rad[3]);
+          this.lineTo(x,y+rad[0]);this.arcTo(x,y,x+rad[0],y,rad[0]);
+          this.closePath();return this;
+        };
+      }
+
+      // ─── PETALS ───────────────────────────────────────────
+      (function(){
+        const bg=document.getElementById("anime-background");
+        for(let i=0;i<60;i++){
+          const p=document.createElement("div");
+          p.className="petal";
+          const s=Math.random()*15+10;
+          p.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}vw;top:${Math.random()*-20}vh`;
+          bg.appendChild(p);
+        }
+        anime({targets:".petal",translateY:"120vh",translateX:()=>anime.random(-120,120),rotate:()=>anime.random(0,360),scale:()=>anime.random(0.6,1.2),duration:()=>anime.random(18000,28000),loop:true,easing:"linear",delay:()=>anime.random(0,20000)});
+        anime.set([".invite-card",".tag",".title-big",".title-sub",".question",".btn-row"],{opacity:0});
+        anime.timeline({easing:"easeOutExpo"})
+          .add({targets:".invite-card",scale:[0.8,1],opacity:[0,1],duration:1200,delay:200})
+          .add({targets:[".tag",".title-big",".title-sub",".question",".btn-row"],translateY:[20,0],opacity:[0,1],duration:800,delay:anime.stagger(150)},"-=800");
+      })();
+
+      // ─── ESCAPE BTN ───────────────────────────────────────
+      (function(){
+        const b=document.getElementById("btnNo");
+        let cx=0,cy=0;
+        function esc(mx,my){
+          const r=b.getBoundingClientRect(),bcx=r.left+r.width/2,bcy=r.top+r.height/2;
+          const dx=mx-bcx,dy=my-bcy,dist=Math.hypot(dx,dy);
+          if(dist<120){
+            const a=Math.atan2(dy,dx);let mx2=-Math.cos(a)*60,my2=-Math.sin(a)*60;
+            if(r.left+mx2<20||r.right+mx2>window.innerWidth-20)mx2*=-1;
+            if(r.top+my2<20||r.bottom+my2>window.innerHeight-20)my2*=-1;
+            cx+=mx2;cy+=my2;
+            b.style.transform=`translate(${cx}px,${cy}px) rotate(${(Math.random()-0.5)*15}deg)`;
+            b.style.transition="transform .4s cubic-bezier(.25,1,.5,1)";
+          }
+        }
+        document.addEventListener("mousemove",e=>esc(e.clientX,e.clientY));
+        document.addEventListener("touchmove",e=>esc(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+      })();
+
+      // ─── FLASH ───────────────────────────────────────────
+      function doFlash(v=0.7){
+        const f=document.getElementById("flash");
+        f.style.transition="none";f.style.opacity=v;
+        setTimeout(()=>{f.style.transition="opacity .35s ease";f.style.opacity=0;},60);
+      }
+
+      // ─── COUNTDOWN CANVAS ────────────────────────────────
+      const cdcv=document.getElementById("countdownCanvas"),cdctx=cdcv.getContext("2d");
+      function rsz(){cdcv.width=window.innerWidth;cdcv.height=window.innerHeight;}
+      rsz();window.addEventListener("resize",rsz);
+
+      function getPs(txt){
+        const W=cdcv.width,H=cdcv.height,fs=Math.min(W,H)*0.8;
+        const t=document.createElement("canvas");t.width=W;t.height=H;
+        const tc=t.getContext("2d");
+        tc.font=`bold ${fs}px "Cormorant Garamond",serif`;tc.textAlign="center";tc.textBaseline="middle";tc.fillStyle="#fff";tc.fillText(txt,W/2,H/2);
+        const d=tc.getImageData(0,0,W,H).data,ps=[],cols=["#ff69b4","#ff1493","#ffffff","#ffe4e1","#ffd700"];
+        for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if(d[(y*W+x)*4+3]>128){
+          const a=Math.random()*Math.PI*2,r=Math.max(W,H)*1.5;
+          ps.push({x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,tx:x,ty:y,size:Math.random()*2.5+1.5,color:cols[~~(Math.random()*5)],delay:Math.random()*0.8});
+        }
+        return ps;
+      }
+
+      function animP(txt){
+        return new Promise(res=>{
+          const ps=getPs(txt),st=performance.now(),DI=1800,DH=600,DO=800,TOT=DI+DH+DO;
+          function fr(now){
+            const el=now-st;cdctx.clearRect(0,0,cdcv.width,cdcv.height);
+            if(el>TOT){res();return;}
+            ps.forEach(p=>{
+              if(el<DI){const t=Math.min(1,el/DI),e=1-Math.pow(1-t,4);cdctx.globalAlpha=Math.min(1,t*2);cdctx.fillStyle=p.color;cdctx.beginPath();cdctx.arc(p.x+(p.tx-p.x)*e,p.y+(p.ty-p.y)*e,p.size,0,Math.PI*2);cdctx.fill();}
+              else if(el<DI+DH){cdctx.globalAlpha=1;cdctx.fillStyle=p.color;cdctx.beginPath();cdctx.arc(p.tx+(Math.random()-0.5)*3,p.ty+(Math.random()-0.5)*3,p.size,0,Math.PI*2);cdctx.fill();}
+              else{const op=(el-DI-DH)/DO,eo=Math.pow(op,2),dx=p.tx-cdcv.width/2,dy=p.ty-cdcv.height/2,ang=Math.atan2(dy,dx),dist=Math.sqrt(dx*dx+dy*dy);cdctx.globalAlpha=1-op;cdctx.fillStyle=p.color;cdctx.beginPath();cdctx.arc(p.tx+Math.cos(ang)*(100+dist*2)*eo*5,p.ty+Math.sin(ang)*(100+dist*2)*eo*5,p.size*(1-op*0.5),0,Math.PI*2);cdctx.fill();}
+            });
+            cdctx.globalAlpha=1;requestAnimationFrame(fr);
+          }
+          requestAnimationFrame(fr);
+        });
+      }
+
+      // ─── YES ─────────────────────────────────────────────
+      document.getElementById("btnYes").onclick=async function(){
+        document.getElementById("screen1").classList.remove("active");
+        document.getElementById("screen2").classList.add("active");
+        for(const d of["3","2","1"]){doFlash(0.3);await Promise.race([animP(d),new Promise(r=>setTimeout(r,2500))]);}
+        cdctx.clearRect(0,0,cdcv.width,cdcv.height);
+        document.getElementById("screen2").classList.remove("active");
+        document.getElementById("menuScreen").style.display="flex";
+      };
+
+      // ─── MENU ────────────────────────────────────────────
+      let starAF=null,spaceIv=null,cdIv=null;
+
+      function showFeature(n){
+        document.getElementById("menuScreen").style.display="none";
+        if(n==="name-heart")initNH();
+        else if(n==="printer")initPR();
+        else if(n==="space-names")initSP();
+        else if(n==="tree-invite")initTR();
+      }
+
+      function goBack(){
+        if(starAF){cancelAnimationFrame(starAF);starAF=null;}
+        if(spaceIv){clearTimeout(spaceIv);clearInterval(spaceIv);spaceIv=null;}
+        if(cdIv){clearInterval(cdIv);cdIv=null;}
+        if(printerAF){cancelAnimationFrame(printerAF);printerAF=null;}
+        if(window._treeAF){cancelAnimationFrame(window._treeAF);window._treeAF=null;}
+        document.querySelectorAll(".fscreen").forEach(e=>e.style.display="none");
+        // Reset Name Heart
+        try{
+          document.getElementById("nhFormWrap").style.display="block";
+          document.getElementById("nhOutput").style.display="none";
+          document.getElementById("nhInput").value="";
+          document.getElementById("nhBtn").disabled=true;
+          document.getElementById("heartGreeting").classList.remove("vis");
+          document.getElementById("heartTitle").textContent="";
+          const hc=document.getElementById("heartCanvas");
+          if(hc){const c=hc.getContext("2d");c.clearRect(0,0,hc.width,hc.height);}
+          const scr=document.getElementById("nameHeartScreen");
+          const oldSt=scr?scr.querySelector(".nh-status"):null;
+          if(oldSt)oldSt.remove();
+        }catch(e){}
+        // Reset Printer
+        try{
+          document.getElementById("prNameInput").value="";
+          document.getElementById("prNameInput").disabled=false;
+          document.getElementById("prNameBtn").disabled=true;
+          const pc=document.getElementById("printedCards");if(pc)pc.innerHTML="";
+          _cardPile.forEach(c=>{try{c.remove();}catch(e){}});_cardPile.length=0;
+          const pcv=document.getElementById("printerCanvas");
+          if(pcv){const c=pcv.getContext("2d");c.clearRect(0,0,pcv.width,pcv.height);}
+          window._prStartPrint=null;window._prPrinting=false;
+        }catch(e){}
+        // Reset Tree
+        try{
+          const tc=document.getElementById("treeCanvas");
+          if(tc){const c=tc.getContext("2d");c.clearRect(0,0,tc.width,tc.height);}
+          const ic=document.getElementById("treeInviteCard");if(ic)ic.style.right="-600px";
+        }catch(e){}
+        document.getElementById("menuScreen").style.display="flex";
+      }
+
+      // ─── NAME HEART ──────────────────────────────────────
+      function initNH(){
+        document.getElementById("nameHeartScreen").style.display="flex";
+      }
+      document.getElementById("nhInput").addEventListener("input",function(){
+        document.getElementById("nhBtn").disabled=!this.value.trim();
+      });
+      document.getElementById("nhInput").addEventListener("keydown",function(e){
+        if(e.key==="Enter"&&this.value.trim())generateHeart();
+      });
+
+      function generateHeart(){
+        const name=document.getElementById("nhInput").value.trim();
+        if(!name)return;
+        document.getElementById("nhFormWrap").style.display="none";
+        const output=document.getElementById("nhOutput");
+        output.style.display="flex";
+
+        const canvas=document.getElementById("heartCanvas");
+        const scr=document.getElementById("nameHeartScreen");
+        const VW=window.innerWidth,VH=window.innerHeight;
+        const SIZE=Math.min(VW*0.96,VH*0.72,560);
+        canvas.width=SIZE;canvas.height=SIZE;
+        canvas.style.width=SIZE+"px";canvas.style.height=SIZE+"px";
+        const ctx=canvas.getContext("2d");
+
+        const FS=Math.round(Math.max(9,SIZE/46));
+        const LH=Math.round(FS*1.18);
+        const CW=Math.round(FS*0.62);
+
+        const cx=SIZE/2;
+        const hH=SIZE*0.9,hW=SIZE*0.92;
+        const xSpan=2.7,ySpan=2.5;
+        const scaleX=hW/xSpan,scaleY=hH/ySpan;
+        const originY=SIZE*0.04+1.2*scaleY;
+
+        function normCoords(px,py){return{nx:(px-cx)/scaleX,ny:-(py-originY)/scaleY};}
+        function inHeart(nx,ny){const x2=nx*nx,y3=ny*ny*ny;return Math.pow(x2+ny*ny-1,3)-x2*y3<=0;}
+
+        const rows=[];let nameIdx=0;
+        const yStart=SIZE*0.04,yEnd=SIZE*0.96;
+        for(let py=yStart;py<yEnd;py+=LH){
+          const rowChars=[];
+          const xStart=SIZE*0.02,xEnd=SIZE*0.98;
+          for(let px=xStart;px<xEnd;px+=CW){
+            let inside=0;
+            for(let dy=0;dy<LH;dy+=LH/2)for(let dx=0;dx<CW;dx+=CW/2){
+              const{nx,ny}=normCoords(px+dx,py+dy);
+              if(inHeart(nx,ny))inside++;
+            }
+            if(inside>=3)rowChars.push({x:px,y:py,ch:name[nameIdx++%name.length]});
+          }
+          if(rowChars.length>=2)rows.push(rowChars);
+        }
+
+        // Status label
+        const oldSt=scr.querySelector(".nh-status");if(oldSt)oldSt.remove();
+        const statusEl=document.createElement("div");
+        statusEl.className="nh-status";
+        scr.appendChild(statusEl);
+        const statusMsg="✦  Жүрек  құралуда...  ✦";
+        let si=0;
+        const stIv=setInterval(()=>{
+          statusEl.textContent=statusMsg.substring(0,++si)+(si<statusMsg.length?"_":"");
+          if(si>=statusMsg.length)clearInterval(stIv);
+        },55);
+
+        const TOTAL=6200;
+        const ROW_IN_TIME=220;
+        function rowStart(r){return(r/rows.length)*TOTAL;}
+        function charTime(r,c,len){return rowStart(r)+(c/len)*ROW_IN_TIME;}
+
+        // ── BEAUTIFUL COLOR PALETTE for characters ──
+        // Vivid rose-gold gradient across the heart
+        // Each character gets a color based on its position in the heart
+        function getCharColor(r, c, rowLen, totalRows, age) {
+          // Normalized position 0–1 across the heart
+          const vert = r / totalRows;       // top to bottom
+          const horiz = c / (rowLen || 1); // left to right
+
+          // Color stops: deep rose → hot pink → coral → gold → magenta
+          // We create a diagonal gradient feel
+          const t = (vert * 0.6 + horiz * 0.4);
+
+          // HSL color bands:
+          // 0.0 → hsl(340, 100%, 45%)  deep rose
+          // 0.25→ hsl(320, 100%, 55%)  hot pink
+          // 0.5 → hsl(355, 100%, 60%)  coral-rose
+          // 0.75→ hsl(15,  100%, 62%)  warm coral
+          // 1.0 → hsl(330, 100%, 50%)  magenta-rose
+
+          let h, s, l;
+          if(t < 0.25) {
+            const p = t / 0.25;
+            h = 340 + p * (320 - 340);
+            s = 100;
+            l = 45 + p * 10;
+          } else if(t < 0.5) {
+            const p = (t - 0.25) / 0.25;
+            h = 320 + p * (355 - 320);
+            s = 100;
+            l = 55 + p * 5;
+          } else if(t < 0.75) {
+            const p = (t - 0.5) / 0.25;
+            h = 355 + p * (15 - 355 + 360);
+            if(h > 360) h -= 360;
+            s = 100;
+            l = 60 + p * 2;
+          } else {
+            const p = (t - 0.75) / 0.25;
+            h = 15 + p * (330 - 15);
+            s = 100;
+            l = 62 - p * 12;
+          }
+
+          // On appear: brighten to white flash
+          if(age < 0.2) {
+            const flash = 1 - age / 0.2;
+            l = l + flash * (98 - l);
+            s = s * (1 - flash * 0.5);
+          }
+
+          return `hsl(${h}, ${s}%, ${l}%)`;
+        }
+
+        let t0=null,animDone=false;
+
+        function draw(ts){
+          if(!t0)t0=ts;
+          const el=ts-t0;
+          ctx.clearRect(0,0,SIZE,SIZE);
+          ctx.font=`bold ${FS}px 'Courier New',monospace`;
+          ctx.textBaseline="top";
+          const scanR=Math.floor((el/TOTAL)*rows.length);
+
+          for(let r=0;r<rows.length;r++){
+            const row=rows[r];
+            if(el<rowStart(r))break;
+            for(let c=0;c<row.length;c++){
+              const ct=charTime(r,c,row.length);
+              if(el<ct)continue;
+              const age=Math.min(1,(el-ct)/200);
+              const alpha=age<0.15?(age/0.15):1;
+
+              const color=getCharColor(r,c,row.length,rows.length,age);
+
+              // Glow intensity: stronger near center of animation, soft after
+              const glowFade = age < 0.3 ? 1 : Math.max(0, 1 - (age - 0.3) / 0.4);
+              ctx.shadowColor=`rgba(255, 80, 160, ${0.7 * glowFade})`;
+              ctx.shadowBlur=age<0.2?16:6;
+
+              ctx.globalAlpha=alpha;
+              ctx.fillStyle=color;
+              ctx.fillText(row[c].ch,row[c].x,row[c].y);
+            }
+          }
+          ctx.globalAlpha=1;ctx.shadowBlur=0;
+
+          // Scanline highlight
+          if(scanR<rows.length&&scanR>=0){
+            const sy=rows[scanR][0].y;
+            const sg=ctx.createLinearGradient(0,sy-2,0,sy+LH+2);
+            sg.addColorStop(0,"rgba(255,100,180,0)");
+            sg.addColorStop(0.4,"rgba(255,150,200,0.12)");
+            sg.addColorStop(0.6,"rgba(255,150,200,0.12)");
+            sg.addColorStop(1,"rgba(255,100,180,0)");
+            ctx.fillStyle=sg;
+            ctx.fillRect(0,sy-2,SIZE,LH+4);
+          }
+
+          if(el<TOTAL+300){
+            requestAnimationFrame(draw);
+          }else if(!animDone){
+            animDone=true;
+            startPulse();
+            setTimeout(()=>{
+              document.getElementById("heartTitle").textContent=`${name}, біз үшін сенің орның ерекше! ♥`;
+              document.getElementById("heartGreeting").classList.add("vis");
+            },700);
+          }
+        }
+        requestAnimationFrame(draw);
+
+        function startPulse(){
+          let pt=0;
+          (function pf(){
+            ctx.clearRect(0,0,SIZE,SIZE);
+            ctx.font=`bold ${FS}px 'Courier New',monospace`;
+            ctx.textBaseline="top";
+            const pulse=Math.sin(pt)*0.018;
+            ctx.save();
+            ctx.translate(SIZE/2,SIZE/2);ctx.scale(1+pulse,1+pulse);ctx.translate(-SIZE/2,-SIZE/2);
+            rows.forEach((row,r)=>{
+              row.forEach((ch,c)=>{
+                const wave=Math.sin(pt*1.5+r*0.3)*0.5;
+                // Pulse colors: shift hue slightly with time
+                const hShift = Math.sin(pt * 0.7 + r * 0.15) * 15;
+                const vert = r / rows.length;
+                const horiz = c / (row.length || 1);
+                const t = vert * 0.6 + horiz * 0.4;
+                const baseH = 320 + t * 40 + hShift;
+                const baseL = 52 + wave * 10;
+                ctx.shadowColor=`rgba(255,60,160,${0.35+Math.abs(wave)*0.25})`;
+                ctx.shadowBlur=4+Math.abs(wave)*4;
+                ctx.fillStyle=`hsl(${baseH},100%,${baseL}%)`;
+                ctx.fillText(ch.ch,ch.x,ch.y);
+              });
+            });
+            ctx.restore();ctx.shadowBlur=0;
+            pt+=0.035;
+            requestAnimationFrame(pf);
+          })();
+        }
+      }
+
+      // ─── PRINTER ─────────────────────────────────────────
+      let printerAF=null;
+      function initPR(){
+        const scr=document.getElementById("printerScreen");
+        scr.style.display="flex";
+        const inp=document.getElementById("prNameInput"),btn=document.getElementById("prNameBtn");
+        inp.addEventListener("input",()=>{btn.disabled=!inp.value.trim();});
+        inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&inp.value.trim())startPrint();});
+        btn.onclick=startPrint;
+        initPrinterCanvas();
+      }
+
+      function initPrinterCanvas(){
+        const canvas=document.getElementById("printerCanvas"),scr=document.getElementById("printerScreen");
+        const W=scr.offsetWidth||window.innerWidth,H=scr.offsetHeight||window.innerHeight;
+        canvas.width=W;canvas.height=H;
+        const ctx=canvas.getContext("2d");
+        const papers=[{x:W*0.18,y:H*0.62,rot:-0.32,w:52,h:68},{x:W*0.12,y:H*0.68,rot:0.18,w:48,h:62},{x:W*0.22,y:H*0.72,rot:-0.08,w:44,h:58},{x:W*0.76,y:H*0.65,rot:0.28,w:50,h:65},{x:W*0.82,y:H*0.7,rot:-0.22,w:46,h:60}];
+        const PR={x:W/2,y:H*0.28,W:Math.min(W*0.65,320),H:0};PR.H=PR.W*0.52;
+        let paperOut={active:false,progress:0,name:""},printing=false,dots=0,dotTimer=0,lastTs=0;
+
+        window._prStartPrint=function(name){
+          if(printing)return;printing=true;paperOut={active:false,progress:0,name};dots=0;
+          setTimeout(()=>{paperOut.active=true;paperOut.progress=0;},1400);
+          setTimeout(()=>{
+            printing=false;
+            setTimeout(()=>{paperOut={active:false,progress:0,name:""};},600);
+            const card=showPrintedCard(name);
+            // 5–7 секундтан кейін оңға ысырылып, шет жиегінде тоқтайды
+            const delay=7000+Math.random()*3000;
+            setTimeout(()=>{
+              const SW=card._SW||window.innerWidth;
+              const cardW=card._cardW||200;
+              // Оңға ысырылып шетте тоқтайды (cardW-нің жартысы шетте қалады)
+              const finalRight=SW - cardW*0.18;
+              card.style.transition="left 0.7s cubic-bezier(0.4,0,0.6,1), transform 0.7s cubic-bezier(0.4,0,0.6,1), opacity 0.7s ease";
+              card.style.left=finalRight+"px";
+              card.style.transform="rotate(8deg) scale(0.95)";
+              card.style.opacity="0.7";
+              // Шетке жеткен соң input белсенді болады
+              setTimeout(()=>{
+                window._prPrinting=false;
+                const inp=document.getElementById("prNameInput"),btn=document.getElementById("prNameBtn");
+                inp.disabled=false;inp.value="";btn.disabled=true;inp.focus();
+              },750);
+            },delay);
+          },4200);
+        };
+
+        function drawPaper(x,y,rot,w,h,shadow){
+          ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+          if(shadow){ctx.shadowColor="rgba(0,0,0,.12)";ctx.shadowBlur=8;ctx.shadowOffsetY=3;}
+          ctx.fillStyle="#fff";ctx.strokeStyle="#f0d0dd";ctx.lineWidth=1;
+          ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,3);ctx.fill();ctx.stroke();
+          ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle="rgba(249,168,212,.3)";ctx.lineWidth=0.8;
+          for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(-w/2+6,(i/4)*h-h/2+8);ctx.lineTo(w/2-6,(i/4)*h-h/2+8);ctx.stroke();}
+          ctx.restore();
+        }
+
+        function drawPrinter(px,py,PW,PH,printProg,isPrinting){
+          ctx.save();ctx.shadowColor="rgba(200,80,120,.25)";ctx.shadowBlur=30;ctx.shadowOffsetY=8;
+          const bodyH=PH*0.62,bodyY=py-PH/2+PH*0.28;
+          ctx.fillStyle="#f48fb1";ctx.beginPath();ctx.roundRect(px-PW/2,bodyY,PW,bodyH,14);ctx.fill();
+          ctx.fillStyle="#f8bbd9";ctx.beginPath();ctx.roundRect(px-PW/2,bodyY,PW,bodyH*0.38,[14,14,0,0]);ctx.fill();
+          ctx.fillStyle="rgba(160,50,90,.35)";const slotW=PW*0.52,slotH=7,slotY=bodyY-4;
+          ctx.beginPath();ctx.roundRect(px-slotW/2,slotY,slotW,slotH,3);ctx.fill();
+          ctx.fillStyle="#fce4ec";ctx.strokeStyle="#f48fb1";ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.roundRect(px-PW*0.18,bodyY+bodyH*0.1,PW*0.36,bodyH*0.25,6);ctx.fill();ctx.stroke();
+          ctx.fillStyle=isPrinting?"#e91e63":"#ad1457";
+          ctx.font=`bold ${PW*0.075}px 'Courier New',monospace`;ctx.textAlign="center";ctx.textBaseline="middle";
+          ctx.fillText(isPrinting?"PRINT"+".".repeat((dots%3)+1):"READY",px,bodyY+bodyH*0.225);
+          const btn1x=px-PW*0.22,btn2x=px+PW*0.12,btny=bodyY+bodyH*0.68,br=PW*0.065;
+          [[btn1x,"#4caf50"],[btn2x,"#e91e63"]].forEach(([bx,col])=>{ctx.beginPath();ctx.arc(bx,btny,br,0,Math.PI*2);ctx.fillStyle=col;ctx.shadowColor=col+"88";ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;});
+          ctx.fillStyle="#e91e63";ctx.beginPath();ctx.roundRect(px-PW*0.42,bodyY+bodyH-0.5,PW*0.84,bodyH*0.14,[0,0,10,10]);ctx.fill();
+          ctx.fillStyle="#c2185b";[-0.28,0.28].forEach(off=>{ctx.beginPath();ctx.roundRect(px+off*PW-8,bodyY+bodyH+bodyH*0.14-2,16,14,3);ctx.fill();});
+          ctx.restore();
+          if(printProg>0){
+            const maxOut=PH*0.55,outY=bodyY+bodyH+bodyH*0.14+4,paperH=Math.min(maxOut*printProg,maxOut),paperW=PW*0.5;
+            ctx.save();ctx.shadowColor="rgba(0,0,0,.1)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+            ctx.fillStyle="#fff";ctx.strokeStyle="#fce7f3";ctx.lineWidth=1;
+            ctx.beginPath();ctx.roundRect(px-paperW/2,outY,paperW,paperH,[0,0,4,4]);ctx.fill();ctx.stroke();ctx.restore();
+            if(printProg>0.3){
+              const linesVisible=Math.floor(((printProg-0.3)/0.7)*5);
+              ctx.save();ctx.fillStyle="#f9a8d4";ctx.font=`${PW*0.045}px 'Courier New',monospace`;ctx.textAlign="center";
+              for(let i=0;i<linesVisible&&i<5;i++){const ly=outY+14+i*14;if(ly<outY+paperH-4)ctx.fillText("▓▒░ "+["8 Наурыз","Мерекең","Құтты","Болсын","❤️"][i],px,ly);}
+              ctx.restore();
+            }
+          }
+        }
+
+        function frame(ts){
+          const dt=Math.min(50,ts-lastTs);lastTs=ts;
+          ctx.clearRect(0,0,W,H);
+          const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#ffd6e7");bg.addColorStop(0.6,"#ffecf5");bg.addColorStop(1,"#ffe8d6");
+          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+          ctx.strokeStyle="rgba(240,160,190,.2)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H*0.78);ctx.lineTo(W,H*0.78);ctx.stroke();
+          papers.forEach(p=>drawPaper(p.x,p.y,p.rot,p.w,p.h,true));
+          if(printing){dotTimer+=dt;if(dotTimer>350){dots++;dotTimer=0;}}
+          if(paperOut.active&&paperOut.progress<1)paperOut.progress=Math.min(1,paperOut.progress+dt/2200);
+          drawPrinter(PR.x,PR.y,PR.W,PR.H,paperOut.active?paperOut.progress:0,printing);
+          if(!printing&&!paperOut.active){ctx.fillStyle="rgba(157,23,77,.45)";ctx.font=`${Math.min(W*0.038,15)}px 'Montserrat',sans-serif`;ctx.textAlign="center";ctx.fillText("⬇ Есіміңізді енгізіп басып шығарыңыз ⬇",W/2,H*0.87);}
+          printerAF=requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      const TITLES=["Ардақты","Қадірменді","Нәзік","Көркем","Сұлу","Нұрлы Арайлы"];
+      const GREETINGS=[
+        n=>`🌸 ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСіздей нәзік жан барда,\nШуақ шашар мынау жарық жалған да.\nМерекең құтты болсын! 💐`,
+        n=>`✨ ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСізсіз өмір көңілсіз,\nСұлулықтың символысыз теңдессіз.\nМерекең құтты болсын! 🌷`,
+        n=>`💝 ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСіздей асыл адамсыз,\nБұл әлемде мағынасыз қалармыз.\nМерекең құтты болсын! 🌺`,
+        n=>`🌼 ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСізсіз көктем көріксіз,\nӘлемдегі ең сұлу жан өзіңіз.\nМерекең құтты болсын! 💫`,
+        n=>`🌹 ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСізсіз әлем — түссіз сурет секілді,\nСіз бар жерде гүл жайнайды өмірлі.\nМерекең құтты болсын! 🎀`,
+        n=>`⭐ ${TITLES[Math.floor(Math.random()*TITLES.length)]} ${n}!\nСізсіз өмір — музыкасыз би дер ем,\nСіз бар жерде ғажайыпқа мен сенем.\nМерекең құтты болсын! 💖`,
+      ];
+      let greetingIdx=0;
+      function getGreeting(name){const idx=Math.floor(Math.random()*GREETINGS.length);return GREETINGS[idx](name);}
+
+      // Card pile stored separately
+      const _cardPile = [];
+
+      function showPrintedCard(name){
+        const greeting=getGreeting(name);
+        const lines=greeting.split("\n");
+        const rotations=["-2deg","1.5deg","-1deg","2deg","-1.5deg","1deg"];
+        const rot=rotations[Math.floor(Math.random()*rotations.length)];
+
+        const card=document.createElement("div");
+        const scr=document.getElementById("printerScreen");
+        const SW=scr.offsetWidth||window.innerWidth;
+        const SH=scr.offsetHeight||window.innerHeight;
+        const cardW=Math.min(SW*0.92, 500);
+
+        // Printer is at H*0.38, PR.H ~ PR.W*0.52
+        // We position card just below the printer output tray
+        const PR_W=Math.min(SW*0.65,320);
+        const PR_H=PR_W*0.52;
+        const PR_Y=SH*0.28;
+        const bodyH=PR_H*0.62;
+        const bodyY=PR_Y-PR_H/2+PR_H*0.28;
+        const trayBottom=bodyY+bodyH+bodyH*0.14+8; // bottom of printer tray
+
+        card.style.cssText=`
+          position:absolute;
+          width:${cardW}px;
+          background:#fff;
+          border-radius:14px;
+          box-shadow:0 8px 32px rgba(233,30,99,.18),0 2px 8px rgba(0,0,0,.07);
+          padding:20px 18px 16px;
+          border:1.5px solid #fce7f3;
+          opacity:0;
+          left:${SW/2 - cardW/2}px;
+          top:${trayBottom}px;
+          transform:translateY(-18px) rotate(${rot}) scale(0.92);
+          transition:opacity 0.55s cubic-bezier(0.34,1.3,0.64,1), transform 0.6s cubic-bezier(0.34,1.3,0.64,1);
+          z-index:30;
+          pointer-events:none;
+        `;
+        card.innerHTML=`
+          <div style="text-align:center;margin-bottom:7px">
+            <div style="font-size:2.4rem;margin-bottom:4px">${lines[0].split(" ")[0]}</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#be185d;font-weight:600;line-height:1.2">${lines[0].replace(/^[\S]+\s/,"")}</div>
+          </div>
+          <div style="border-top:1px dashed #fce7f3;border-bottom:1px dashed #fce7f3;padding:6px 0;margin:5px 0;text-align:center">
+            ${lines.slice(1,-1).map(l=>`<div style="font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:#6b7280;font-style:italic;line-height:1.65">${l}</div>`).join("")}
+          </div>
+          <div style="text-align:center;font-size:1.4rem;margin-top:8px;color:#be185d;font-weight:600;">${lines[lines.length-1]}</div>
+          <div style="text-align:right;margin-top:5px;font-family:'Courier New',monospace;font-size:.8rem;color:#d1d5db">— 8 Наурыз ${new Date().getFullYear()} —</div>
+        `;
+        scr.appendChild(card);
+
+        // Animate in: slide down from printer + fade in
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          card.style.opacity="1";
+          card.style.transform=`translateY(0) rotate(${rot}) scale(1)`;
+        }));
+
+        // Store final position for slide-out reference
+        card._finalLeft = SW/2 - cardW/2;
+        card._cardW = cardW;
+        card._SW = SW;
+
+        return card;
+      }
+
+      function startPrint(){
+        const name=document.getElementById("prNameInput").value.trim();
+        if(!name||window._prPrinting)return;
+        document.getElementById("prNameBtn").disabled=true;
+        window._prPrinting=true;
+        if(window._prStartPrint)window._prStartPrint(name);
+      }
+
+      // ─── SPACE NAMES ─────────────────────────────────────
+      const NAMES=[
+        "Бүгінгі күннің басты 'крашихалары'",
+        "«ЮНЕСКО-ның қорғауына алынған арулар»",
+        "«ҚР Сұлулық Министрлігінің ресми өкілдері»",
+        "«Әлемді билеп тұрған 6 стихия»",
+        "«6G желісі»",
+        "«Кезінде жеті керемет болған, бүгін алты-ақ керемет қалды»",
+        "Олар:",
+        "Мөлдір ✨",
+        "Альбина 🌟",
+        "Әсемгүл апай 🌺",
+        "Гүлбаршын 💫",
+        "Нұрсезім 🌙",
+        "Нұрай 🌸",
+      ];
+      let spIdx=0;
+      function initSP(){
+        const el=document.getElementById("spaceScreen");
+        el.style.display="flex";
+
+        // Floating emoji particles
+        const EMOJIS=["🌸","✨","💫","🌺","⭐","🌷","💖","🎀","🌼","💝","🌟","💐"];
+        const pContainer=document.getElementById("spParticles");
+        pContainer.innerHTML="";
+
+        function spawnParticle(){
+          const p=document.createElement("div");
+          p.className="sp-particle";
+          p.textContent=EMOJIS[~~(Math.random()*EMOJIS.length)];
+          const size=0.9+Math.random()*1.4;
+          const dur=7+Math.random()*9;
+          const delay=Math.random()*3;
+          p.style.cssText=`
+            left:${5+Math.random()*90}%;
+            bottom:-60px;
+            font-size:${size}rem;
+            animation-duration:${dur}s;
+            animation-delay:${delay}s;
+          `;
+          pContainer.appendChild(p);
+          setTimeout(()=>p.remove(),(dur+delay)*1000+500);
+        }
+        // Spawn initial batch
+        for(let i=0;i<18;i++) spawnParticle();
+        // Keep spawning
+        const pIv=setInterval(()=>{
+          if(!document.getElementById("spaceScreen").style.display||document.getElementById("spaceScreen").style.display==="none"){clearInterval(pIv);return;}
+          spawnParticle();
+        },1200);
+
+        // Dots
+        const dotsEl=document.getElementById("spDots");
+        dotsEl.innerHTML="";
+        for(let i=0;i<6;i++){
+          const d=document.createElement("div");d.className="sp-dot";dotsEl.appendChild(d);
+        }
+        setTimeout(()=>dotsEl.classList.add("vis"),500);
+        setTimeout(()=>document.getElementById("spLabel").classList.add("vis"),300);
+
+        spIdx=0;
+        const nd=document.getElementById("spaceName");
+        const namesList=["Мөлдір","Альбина","Әсемгүл апай","Гүлбаршын","Нұрсезім","Нұрай"];
+
+        function applyStyle(txt){
+          const isTitle=txt.startsWith("«")||txt.startsWith("Бүгін");
+          const isOlar=txt==="Олар:";
+          nd.className="space-name hidden "+(isTitle?"is-title":isOlar?"is-olar":"is-name");
+        }
+
+        function updateDots(txt){
+          const idx=namesList.findIndex(n=>txt.startsWith(n));
+          document.querySelectorAll(".sp-dot").forEach((d,i)=>d.classList.toggle("active",i===idx));
+        }
+
+        // Burst particles on name reveal
+        function burstParticles(){
+          for(let i=0;i<8;i++){
+            setTimeout(()=>spawnParticle(),i*80);
+          }
+        }
+
+        // Show first
+        nd.textContent=NAMES[0];
+        applyStyle(NAMES[0]);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          nd.className=nd.className.replace("hidden","entering");
+        }));
+        updateDots(NAMES[0]);
+
+        function showNext(){
+          nd.className=nd.className.replace("entering","exiting");
+          setTimeout(()=>{
+            spIdx=(spIdx+1)%NAMES.length;
+            const txt=NAMES[spIdx];
+            nd.textContent=txt;
+            applyStyle(txt);
+            updateDots(txt);
+            requestAnimationFrame(()=>requestAnimationFrame(()=>{
+              nd.className=nd.className.replace("hidden","entering");
+            }));
+            // Burst on name
+            const isName=!txt.startsWith("«")&&!txt.startsWith("Бүгін")&&txt!=="Олар:";
+            if(isName) burstParticles();
+            const isTitle=txt.startsWith("«")||txt.startsWith("Бүгін");
+            const isOlar=txt==="Олар:";
+            const dur=isTitle?4200:isOlar?2000:2800;
+            spaceIv=setTimeout(showNext,dur);
+          },550);
+        }
+        spaceIv=setTimeout(showNext,4200);
+      }
+
+      // ─── TREE ─────────────────────────────────────────────
+      function initTR(){
+        document.getElementById("treeScreen").style.display="flex";
+        startCdCountdown();initTreeCanvas();
+      }
+
+      function startCdCountdown(){
+        const tgt=new Date();tgt.setMonth(2);tgt.setDate(7);tgt.setHours(19,0,0,0);
+        if(tgt<new Date())tgt.setFullYear(tgt.getFullYear()+1);
+        function upd(){
+          const diff=tgt-new Date();if(diff<=0){clearInterval(cdIv);return;}
+          const pad=n=>String(n).padStart(2,"0");
+          document.getElementById("cdD").textContent=pad(~~(diff/864e5));
+          document.getElementById("cdH").textContent=pad(~~((diff%864e5)/36e5));
+          document.getElementById("cdM").textContent=pad(~~((diff%36e5)/6e4));
+          document.getElementById("cdS").textContent=pad(~~((diff%6e4)/1e3));
+        }
+        upd();cdIv=setInterval(upd,1000);
+      }
+
+      function initTreeCanvas(){
+        const canvas=document.getElementById("treeCanvas"),scr=document.getElementById("treeScreen");
+        const W=scr.offsetWidth||window.innerWidth,H=scr.offsetHeight||window.innerHeight;
+        canvas.width=W;canvas.height=H;
+        const ctx=canvas.getContext("2d");
+        const HC=["#c0392b","#e74c3c","#ff6b81","#ff8fa3","#e84393","#d63031","#fab1c0","#fd79a8","#c62a6b","#ff7eb3","#ff4757","#e8084a"];
+
+        function drawHeart(cx,cy,size,color,alpha,rot){
+          if(alpha<=0)return;ctx.save();ctx.globalAlpha=Math.min(1,alpha);ctx.translate(cx,cy);ctx.rotate(rot);
+          ctx.beginPath();ctx.moveTo(0,-size*0.5);ctx.bezierCurveTo(size*0.9,-size*1.1,size*1.3,-size*0.1,0,size*0.8);ctx.bezierCurveTo(-size*1.3,-size*0.1,-size*0.9,-size*1.1,0,-size*0.5);ctx.closePath();
+          ctx.fillStyle=color;ctx.fill();ctx.restore();
+        }
+
+        function drawBigHeart(cx,cy,size,alpha){
+          ctx.save();ctx.globalAlpha=alpha;
+          const g=ctx.createRadialGradient(cx-size*0.2,cy-size*0.3,size*0.05,cx,cy+size*0.1,size*1.1);
+          g.addColorStop(0,"#ff80ab");g.addColorStop(0.5,"#e91e63");g.addColorStop(1,"#880e4f");
+          ctx.translate(cx,cy);ctx.beginPath();ctx.moveTo(0,-size*0.5);
+          ctx.bezierCurveTo(size*0.9,-size*1.1,size*1.3,-size*0.1,0,size*0.8);
+          ctx.bezierCurveTo(-size*1.3,-size*0.1,-size*0.9,-size*1.1,0,-size*0.5);
+          ctx.closePath();ctx.fillStyle=g;ctx.shadowColor="rgba(233,30,99,.45)";ctx.shadowBlur=22;ctx.fill();ctx.shadowBlur=0;
+          ctx.fillStyle="rgba(255,255,255,.95)";ctx.font=`bold ${size*0.38}px 'Montserrat',sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+          ctx.fillText("8",0,-size*0.12);ctx.font=`${size*0.18}px 'Montserrat',sans-serif`;ctx.fillText("МАРТ",0,size*0.22);ctx.restore();
+        }
+
+        const groundY=H*0.8,ballR=32;
+        let stage=0,stageStart=0,t0=null;
+        // Ball starts above screen
+        let ballY=-ballR*2,ballVY=0,ballLanded=false,bounceCount=0;
+        let ballTrail=[];  // trail particles
+        let ballRot=0;     // spin angle
+        let ballSparkles=[]; // sparkles on bounce
+        let treeBranches=[],treeLeaves=[],floatingLeaves=[];
+        let treeGrown=false,cardShown=false,pulse=0,treeOffsetX=0;
+        const TARGET_OFFSET=-(W*0.22);
+
+        function buildTree(baseX){
+          treeBranches=[];treeLeaves=[];
+          const TL=H*0.3;
+          function branch(x,y,ang,len,w,depth,delay){
+            if(depth===0||len<4)return;
+            const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;
+            treeBranches.push({x1:x,y1:y,x2,y2,w,delay});
+            if(depth<=3){const cnt=depth===2?8+~~(Math.random()*6):depth===3?4+~~(Math.random()*3):2;for(let i=0;i<cnt;i++){treeLeaves.push({x:x2+(Math.random()-0.5)*len*1.1,y:y2+(Math.random()-0.5)*len*1.1,size:6+Math.random()*10,color:HC[~~(Math.random()*HC.length)],rot:Math.random()*Math.PI*2,alpha:0,delay:delay+350+i*40});}}
+            const sp=0.34+Math.random()*0.1,lr=0.62+Math.random()*0.1;
+            branch(x2,y2,ang-sp,len*lr,w*0.62,depth-1,delay+100);
+            branch(x2,y2,ang+sp,len*lr,w*0.62,depth-1,delay+100);
+            if(depth>=4&&Math.random()>0.5)branch(x2,y2,ang+(Math.random()-0.5)*0.35,len*0.48,w*0.5,depth-2,delay+150);
+          }
+          branch(baseX,groundY,-Math.PI/2,TL,W*0.033,7,0);
+          treeBranches.sort((a,b)=>a.delay-b.delay);
+        }
+
+        function drawTree(elapsed,ox){
+          const maxD=treeBranches.length?treeBranches[treeBranches.length-1].delay:0;
+          treeBranches.forEach(b=>{
+            const t=elapsed-b.delay;if(t<0)return;
+            const p=Math.min(1,t/150);
+            ctx.beginPath();ctx.moveTo(b.x1+ox,b.y1);ctx.lineTo(b.x1+(b.x2-b.x1)*p+ox,b.y1+(b.y2-b.y1)*p);
+            ctx.strokeStyle="#5c2e0a";ctx.lineWidth=Math.max(0.8,b.w);ctx.lineCap="round";ctx.stroke();
+          });
+          treeLeaves.forEach(lf=>{
+            const t=elapsed-lf.delay;if(t<0)return;
+            lf.alpha=Math.min(0.92,lf.alpha+0.018);drawHeart(lf.x+ox,lf.y,lf.size,lf.color,lf.alpha,lf.rot);
+          });
+          return maxD;
+        }
+
+        function spawnFloat(ox){
+          if(!treeLeaves.length)return;
+          const lf=treeLeaves[~~(Math.random()*treeLeaves.length)];
+          // Realistic fall: starts from leaf, drifts down with gravity+wind swing
+          floatingLeaves.push({
+            x:lf.x+ox+(Math.random()-0.5)*22,
+            y:lf.y,
+            vx:(Math.random()-0.5)*1.2,
+            vy:Math.random()*0.4+0.1,   // already falling down (positive y)
+            ax:(Math.random()-0.5)*0.04, // slight horizontal acceleration (wind)
+            gravity:0.018+Math.random()*0.012,
+            swingAmp:(Math.random()-0.5)*0.9,
+            swingFreq:0.04+Math.random()*0.03,
+            swingT:Math.random()*Math.PI*2,
+            rot:Math.random()*Math.PI*2,
+            rotV:(Math.random()-0.5)*0.08,
+            size:5+Math.random()*7,
+            color:HC[~~(Math.random()*HC.length)],
+            alpha:0,
+            landed:false,
+            landAlpha:0,
+          });
+        }
+
+        function easeInOut(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+
+        canvas.addEventListener("click",function handler(e){
+          if(stage!==0)return;
+          const r=canvas.getBoundingClientRect();
+          const mx=(e.clientX-r.left)*(W/r.width),my=(e.clientY-r.top)*(H/r.height);
+          if(Math.hypot(mx-W/2,my-H/2)<60){stage=1;stageStart=performance.now();ballY=-ballR*3;ballVY=0;ballLanded=false;bounceCount=0;ballTrail=[];ballSparkles=[];ballRot=0;canvas.removeEventListener("click",handler);}
+        });
+
+        function frame(ts){
+          if(!t0)t0=ts;const now=ts-t0;
+          ctx.clearRect(0,0,W,H);
+          const bg=ctx.createLinearGradient(0,0,W*0.5,H);bg.addColorStop(0,"#fff4f8");bg.addColorStop(1,"#ffeadf");
+          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+          ctx.strokeStyle="rgba(180,100,120,.12)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(W,groundY);ctx.stroke();
+
+          if(stage===0){
+            pulse+=0.035;const ps=1+Math.sin(pulse)*0.055;
+            drawBigHeart(W/2,H/2,54*ps,1);
+            ctx.fillStyle="rgba(180,50,100,.45)";ctx.font=`13px 'Montserrat',sans-serif`;ctx.textAlign="center";ctx.fillText("Басыңыз ✨",W/2,H/2+86);
+          }else if(stage===1){
+            if(!ballLanded){
+              // Gravity — slightly slower, more majestic
+              ballVY+=0.55;
+              ballY+=ballVY;
+              ballRot+=ballVY*0.04;
+
+              // Trail particles
+              if(ballVY>2){
+                ballTrail.push({x:W/2+(Math.random()-0.5)*6,y:ballY+ballR*0.3,life:1,r:3+Math.random()*5,hue:Math.random()<0.5?340:320});
+              }
+
+              if(ballY+ballR>=groundY){
+                ballY=groundY-ballR;
+                ballVY*=-0.48;
+                bounceCount++;
+                // Sparkles on each bounce
+                for(let i=0;i<18;i++){
+                  const a=Math.random()*Math.PI*2;
+                  const spd=2+Math.random()*5;
+                  ballSparkles.push({x:W/2,y:groundY,vx:Math.cos(a)*spd,vy:-(Math.abs(Math.sin(a))*spd+1),life:1,r:2+Math.random()*3,hue:300+Math.random()*80});
+                }
+                if(Math.abs(ballVY)<1.8)ballLanded=true;
+              }
+            } else {
+              stage=2;stageStart=ts;buildTree(W/2);
+            }
+
+            // Draw trail
+            ballTrail=ballTrail.filter(t=>t.life>0);
+            ballTrail.forEach(t=>{
+              ctx.beginPath();
+              ctx.arc(t.x,t.y,t.r*t.life,0,Math.PI*2);
+              ctx.fillStyle=`hsla(${t.hue},100%,70%,${t.life*0.4})`;
+              ctx.fill();
+              t.y+=1.5; t.life-=0.06;
+            });
+
+            // Draw sparkles
+            ballSparkles=ballSparkles.filter(s=>s.life>0);
+            ballSparkles.forEach(s=>{
+              ctx.save();
+              ctx.translate(s.x,s.y);
+              // Star shape
+              ctx.beginPath();
+              for(let i=0;i<5;i++){
+                const a=i*Math.PI*2/5-Math.PI/2;
+                const r=s.r*s.life*(i%2===0?1:0.45);
+                i===0?ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r):ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+              }
+              ctx.closePath();
+              ctx.fillStyle=`hsla(${s.hue},100%,72%,${s.life*0.85})`;
+              ctx.shadowColor=`hsla(${s.hue},100%,60%,0.6)`;
+              ctx.shadowBlur=6;
+              ctx.fill();
+              ctx.restore();
+              s.x+=s.vx; s.y+=s.vy; s.vy+=0.18; s.life-=0.032;
+            });
+
+            // Squish on bounce
+            const sq=ballLanded?0:Math.max(0,Math.min(1,(ballVY-1)/10));
+
+            // Glow ring
+            ctx.save();
+            ctx.translate(W/2,ballY);
+            const glowR=ballR*1.7;
+            const glowG=ctx.createRadialGradient(0,0,ballR*0.9,0,0,glowR);
+            glowG.addColorStop(0,"rgba(255,80,160,0.22)");
+            glowG.addColorStop(1,"rgba(255,80,160,0)");
+            ctx.beginPath();ctx.arc(0,0,glowR,0,Math.PI*2);
+            ctx.fillStyle=glowG;ctx.fill();
+            ctx.restore();
+
+            // Ball shadow on ground
+            const shadowAlpha=Math.max(0,0.28*(1-(ballY/(groundY-ballR))*0.6));
+            ctx.save();
+            ctx.translate(W/2,groundY);
+            ctx.scale(1,0.22);
+            const sg=ctx.createRadialGradient(0,0,2,0,0,ballR*1.4);
+            sg.addColorStop(0,`rgba(180,0,80,${shadowAlpha})`);
+            sg.addColorStop(1,"rgba(180,0,80,0)");
+            ctx.beginPath();ctx.arc(0,0,ballR*1.4,0,Math.PI*2);
+            ctx.fillStyle=sg;ctx.fill();
+            ctx.restore();
+
+            // Ball itself
+            ctx.save();
+            ctx.translate(W/2,ballY);
+            ctx.scale(1+sq*0.3,1-sq*0.22);
+            ctx.rotate(ballRot);
+
+            // Outer glow
+            ctx.shadowColor="rgba(233,30,99,0.55)";
+            ctx.shadowBlur=20;
+
+            // Gradient fill
+            const rg=ctx.createRadialGradient(-ballR*0.35,-ballR*0.35,2,0,0,ballR);
+            rg.addColorStop(0,"#ff80ab");
+            rg.addColorStop(0.5,"#e91e63");
+            rg.addColorStop(1,"#880e4f");
+            ctx.beginPath();ctx.arc(0,0,ballR,0,Math.PI*2);
+            ctx.fillStyle=rg;ctx.fill();
+            ctx.shadowBlur=0;
+
+            // Shine highlight
+            const shine=ctx.createRadialGradient(-ballR*0.3,-ballR*0.38,1,-ballR*0.1,-ballR*0.2,ballR*0.55);
+            shine.addColorStop(0,"rgba(255,255,255,0.55)");
+            shine.addColorStop(1,"rgba(255,255,255,0)");
+            ctx.beginPath();ctx.arc(0,0,ballR,0,Math.PI*2);
+            ctx.fillStyle=shine;ctx.fill();
+
+            // Text
+            ctx.rotate(-ballRot); // keep text upright
+            ctx.fillStyle="rgba(255,255,255,0.96)";
+            ctx.font=`bold ${ballR*0.38}px 'Montserrat',sans-serif`;
+            ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.shadowColor="rgba(120,0,40,0.4)";ctx.shadowBlur=4;
+            ctx.fillText("8",0,-ballR*0.18);
+            ctx.font=`bold ${ballR*0.26}px 'Montserrat',sans-serif`;
+            ctx.fillText("МАРТ",0,ballR*0.28);
+            ctx.shadowBlur=0;
+            ctx.restore();
+          }else if(stage===2){
+            const el=ts-stageStart;const maxD=drawTree(el,0);
+            if(Math.random()<0.12&&el>maxD*0.3)spawnFloat(0);
+            floatingLeaves=floatingLeaves.filter(f=>!f.landed||(f.landed&&f.landAlpha>0));
+            floatingLeaves.forEach(f=>{
+              if(f.landed){f.landAlpha=Math.max(0,f.landAlpha-0.004);drawHeart(f.x,f.y,f.size,f.color,f.landAlpha,f.rot);return;}
+              f.swingT+=f.swingFreq;
+              f.vx+=f.ax+Math.sin(f.swingT)*0.03;
+              f.vy+=f.gravity;
+              f.vx*=0.99;
+              f.x+=f.vx;f.y+=f.vy;
+              f.rot+=f.rotV;
+              f.alpha=Math.min(0.92,f.alpha+0.06);
+              if(f.y>=groundY-f.size){
+                f.y=groundY-f.size;f.landed=true;f.landAlpha=0.7;
+                // Slight tumble on land
+                f.rot+=f.rotV*3;
+              }
+              drawHeart(f.x,f.y,f.size,f.color,f.alpha,f.rot);
+            });
+            if(el>maxD+1000&&!treeGrown){treeGrown=true;stage=3;stageStart=ts;treeOffsetX=0;}
+          }else if(stage===3){
+            const SDUR=800,p=Math.min(1,(ts-stageStart)/SDUR),ep=easeInOut(p);
+            treeOffsetX=ep*TARGET_OFFSET;drawTree(999999,treeOffsetX);
+            if(Math.random()<0.12)spawnFloat(treeOffsetX);
+            floatingLeaves=floatingLeaves.filter(f=>!f.landed||(f.landed&&f.landAlpha>0));
+            floatingLeaves.forEach(f=>{
+              if(f.landed){f.landAlpha=Math.max(0,f.landAlpha-0.003);drawHeart(f.x,f.y,f.size,f.color,f.landAlpha,f.rot);return;}
+              f.swingT+=f.swingFreq;
+              f.vx+=f.ax+Math.sin(f.swingT)*0.03;
+              f.vy+=f.gravity;
+              f.vx*=0.99;
+              f.x+=f.vx;f.y+=f.vy;
+              f.rot+=f.rotV;
+              f.alpha=Math.min(0.92,f.alpha+0.06);
+              if(f.y>=groundY-f.size){
+                f.y=groundY-f.size;f.landed=true;f.landAlpha=0.7;
+                f.rot+=f.rotV*3;
+              }
+              drawHeart(f.x,f.y,f.size,f.color,f.alpha,f.rot);
+            });
+            if(p>0.3&&!cardShown){cardShown=true;(function(){
+              const ic=document.getElementById("treeInviteCard");
+              const isMobile=window.innerWidth<=600;
+              if(isMobile){
+                // Mobile: center horizontally, position from top with safe margin
+                ic.style.right="50%";
+                ic.style.top="50%";
+                ic.style.transform="translateX(50%) translateY(-50%)";
+                // Scale down card if screen is short
+                const vh=window.innerHeight;
+                if(vh<700){
+                  ic.style.padding="16px 14px 14px";
+                  ic.style.gap="8px";
+                }
+              } else {
+                ic.style.right="calc(25% - 200px)";
+              }
+            })();}
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('sw.js').then(function(reg) {
+            console.log('SW registered:', reg.scope);
+          }).catch(function(err) {
+            console.log('SW error:', err);
+          });
+        });
+      }
+
+      // iOS Install Prompt
+      (function(){
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const isInStandaloneMode = window.navigator.standalone;
+        if (isIOS && !isInStandaloneMode) {
+          const style = document.createElement('style');
+          style.textContent = '@keyframes slideUp{from{transform:translateX(-50%) translateY(100px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}';
+          document.head.appendChild(style);
+          setTimeout(() => {
+            const banner = document.createElement('div');
+            banner.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border:1.5px solid #fce7f3;border-radius:16px;padding:12px 18px;z-index:9999;width:min(90vw,340px);box-shadow:0 8px 32px rgba(233,30,99,0.2);font-family:Montserrat,sans-serif;font-size:12px;color:#9d174d;display:flex;align-items:center;gap:12px;animation:slideUp 0.5s ease;';
+            banner.innerHTML = '<span style="font-size:24px">📲</span><div><div style="font-weight:700;margin-bottom:3px">Үй экранына қосыңыз</div><div style="opacity:0.75">Safari → <b>Бөлісу</b> → <b>Үй экранына қосу</b></div></div><button onclick="this.parentElement.remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:#be185d;padding:0;margin-left:auto;">✕</button>';
+            document.body.appendChild(banner);
+            setTimeout(() => { try{banner.remove();}catch(e){} }, 10000);
+          }, 3000);
+        }
+      })();
+    </script>
+  </body>
+</html>
